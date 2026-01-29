@@ -141,6 +141,24 @@ header h1 {
     opacity: 0.4;
 }
 
+/* Grabbing cursor while dragging */
+body.is-dragging,
+body.is-dragging * {
+    cursor: grabbing !important;
+}
+
+body.is-dragging::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    cursor: grabbing !important;
+    pointer-events: none;
+}
+
 .task-item.drag-over-top::before {
     content: '';
     position: absolute;
@@ -420,11 +438,11 @@ header h1 {
 }
 
 /* Move animations */
-.task-content.moving-down {
+.task-item.moving-down {
     animation: moveDown 0.4s ease;
 }
 
-.task-content.moving-up {
+.task-item.moving-up {
     animation: moveUp 0.4s ease;
 }
 

@@ -196,6 +196,13 @@ function createTaskElement(task, category, index) {
     textSpan.addEventListener('click', (e) => {
         const wasCompleted = tasks[category][index].completed;
         const task = tasks[category][index];
+        
+        // Check position before modifying
+        const activeCount = tasks[category].filter(t => !t.completed).length;
+        const completedCount = tasks[category].filter(t => t.completed).length;
+        const isAtTopOfActive = index === 0 && !wasCompleted;
+        const isAtBottomOfCompleted = wasCompleted && index === tasks[category].length - 1;
+        
         task.completed = !wasCompleted;
         
         // Move task to end of array so it appears at bottom of its section
@@ -215,17 +222,28 @@ function createTaskElement(task, category, index) {
         
         // Animate if completing (moving to bottom)
         if (!wasCompleted) {
-            content.classList.add('moving-down');
-            setTimeout(() => {
+            // Only animate if not already at bottom of active tasks (i.e., there are completed tasks below)
+            const shouldAnimate = completedCount > 0;
+            if (shouldAnimate) {
+                div.classList.add('moving-down');
+                setTimeout(() => {
+                    renderTasks(category);
+                }, 200);
+            } else {
                 renderTasks(category);
-            }, 200);
+            }
         } else {
             // Uncompleting - moving to top, suspend hover animation
-            content.classList.add('moving-up');
-            const newIndex = tasks[category].length - 1; // Task was pushed to end, but after sort it'll be at position 0
-            setTimeout(() => {
-                renderTasks(category, 0); // After sorting, uncompleted task will be at index 0
-            }, 200);
+            // Only animate if not already at top
+            const shouldAnimate = activeCount > 0;
+            if (shouldAnimate) {
+                div.classList.add('moving-up');
+                setTimeout(() => {
+                    renderTasks(category, 0); // After sorting, uncompleted task will be at index 0
+                }, 200);
+            } else {
+                renderTasks(category, 0);
+            }
         }
     });
     
@@ -373,27 +391,29 @@ function handleDragStart(e) {
     sourceCategory = this.dataset.category;
     sourceIndex = parseInt(this.dataset.index);
     this.classList.add('dragging');
+    document.body.classList.add('is-dragging');
     e.dataTransfer.effectAllowed = 'move';
     
-    // Create custom drag image
+    // Create custom drag image (dark mode)
     const dragImage = this.cloneNode(true);
     dragImage.style.position = 'absolute';
     dragImage.style.top = '-1000px';
-    dragImage.style.opacity = '0.8';
-    dragImage.style.background = '#ffffff';
-    dragImage.style.boxShadow = '0 4px 20px rgba(0,0,0,0.15)';
+    dragImage.style.opacity = '0.9';
+    dragImage.style.background = '#2c2c2e';
+    dragImage.style.boxShadow = '0 4px 20px rgba(0,0,0,0.5)';
     dragImage.style.borderRadius = '10px';
     dragImage.style.width = this.offsetWidth + 'px';
     dragImage.style.pointerEvents = 'none';
     document.body.appendChild(dragImage);
     e.dataTransfer.setDragImage(dragImage, e.offsetX, e.offsetY);
     
-    // Clean up drag image after drag starts
-    setTimeout(() => dragImage.remove(), 0);
+    // Clean up drag image after browser captures it
+    setTimeout(() => dragImage.remove(), 100);
 }
 
 function handleDragEnd() {
     this.classList.remove('dragging');
+    document.body.classList.remove('is-dragging');
     clearDropIndicators();
 }
 
@@ -434,12 +454,12 @@ function handleTaskDragOver(e) {
     
     clearDropIndicators();
     
-    // If dragging active task, can't drop after completed tasks
-    if (!isDraggedCompleted && isTaskCompleted) {
-        taskItem.classList.add('drag-over-top');
-        dropTargetIndex = parseInt(taskItem.dataset.index);
-        dropPosition = 'before';
-    } else if (e.clientY < midY) {
+    // Don't show indicator when dragging between completed/uncompleted sections
+    if (isDraggedCompleted !== isTaskCompleted) {
+        return;
+    }
+    
+    if (e.clientY < midY) {
         taskItem.classList.add('drag-over-top');
         dropTargetIndex = parseInt(taskItem.dataset.index);
         dropPosition = 'before';
@@ -455,7 +475,9 @@ function handleListDragOver(e) {
     if (!draggedItem) return;
     
     const taskList = e.currentTarget;
+    const targetCategory = taskList.dataset.category;
     const taskItems = taskList.querySelectorAll('.task-item');
+    const isDraggedCompleted = tasks[sourceCategory][sourceIndex].completed;
     
     // Check if hovering over empty space (not over any task)
     let overTask = false;
@@ -472,12 +494,18 @@ function handleListDragOver(e) {
         dropTargetIndex = 0;
         dropPosition = 'before';
     } else if (!overTask && taskItems.length > 0) {
-        // Dropping at the end
+        // Dropping at the end - check if last item matches dragged item's completion status
         clearDropIndicators();
         const lastItem = taskItems[taskItems.length - 1];
-        lastItem.classList.add('drag-over-bottom');
-        dropTargetIndex = taskItems.length - 1;
-        dropPosition = 'after';
+        const lastItemIndex = parseInt(lastItem.dataset.index);
+        const isLastItemCompleted = tasks[targetCategory][lastItemIndex].completed;
+        
+        // Only show indicator if dragging to same section (active to active, completed to completed)
+        if (isDraggedCompleted === isLastItemCompleted) {
+            lastItem.classList.add('drag-over-bottom');
+            dropTargetIndex = taskItems.length - 1;
+            dropPosition = 'after';
+        }
     }
 }
 
