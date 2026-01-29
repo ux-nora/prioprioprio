@@ -5,7 +5,7 @@ let tasks = {
     other: []
 };
 
-// Initialize app
+// Initialize app!
 document.addEventListener('DOMContentLoaded', () => {
     loadTasks();
     renderDate();
