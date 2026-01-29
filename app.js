@@ -317,7 +317,7 @@ function createAddRow(category) {
     
     div.appendChild(addBtn);
     
-    addBtn.addEventListener('click', () => {
+    div.addEventListener('click', () => {
         // Replace add-row with editing row
         const editingRow = document.createElement('div');
         editingRow.className = 'task-item editing';
@@ -325,7 +325,7 @@ function createAddRow(category) {
         const input = document.createElement('input');
         input.type = 'text';
         input.className = 'task-input';
-        input.placeholder = 'New task...';
+        input.placeholder = 'New task';
         
         editingRow.appendChild(input);
         div.replaceWith(editingRow);

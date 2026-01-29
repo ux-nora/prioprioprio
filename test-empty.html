@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productivity Tasks - Empty State</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 id="date-display">Thursday, 29 January 2026</h1>
+        </header>
+        
+        <div class="categories">
+            <div class="category" data-category="priority">
+                <div class="category-header">
+                    <h2>Priority</h2>
+                    <span class="task-count" data-category="priority" data-count="0">0</span>
+                    <button class="collapse-btn" aria-label="Toggle list">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                </div>
+                <div class="task-list" data-category="priority">
+                    <div class="add-row">
+                        <button class="add-btn">+</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="category" data-category="admin">
+                <div class="category-header">
+                    <h2>Admin</h2>
+                    <span class="task-count" data-category="admin" data-count="0">0</span>
+                    <button class="collapse-btn" aria-label="Toggle list">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                </div>
+                <div class="task-list" data-category="admin">
+                    <div class="add-row">
+                        <button class="add-btn">+</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="category" data-category="other">
+                <div class="category-header">
+                    <h2>Other</h2>
+                    <span class="task-count" data-category="other" data-count="0">0</span>
+                    <button class="collapse-btn" aria-label="Toggle list">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                </div>
+                <div class="task-list" data-category="other">
+                    <div class="add-row">
+                        <button class="add-btn">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Collapse functionality only
+        document.querySelectorAll('.category-header').forEach(header => {
+            header.addEventListener('click', (e) => {
+                if (!e.target.closest('.add-btn')) {
+                    header.closest('.category').classList.toggle('collapsed');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
