@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productivity Tasks</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 id="date-display"></h1>
+        </header>
+        
+        <div class="categories">
+            <div class="category" data-category="priority">
+                <div class="category-header">
+                    <h2>Priority</h2>
+                    <span class="task-count" data-category="priority">0</span>
+                    <button class="collapse-btn" aria-label="Toggle list">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                </div>
+                <div class="task-list" data-category="priority"></div>
+            </div>
+            
+            <div class="category" data-category="admin">
+                <div class="category-header">
+                    <h2>Admin</h2>
+                    <span class="task-count" data-category="admin">0</span>
+                    <button class="collapse-btn" aria-label="Toggle list">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                </div>
+                <div class="task-list" data-category="admin"></div>
+            </div>
+            
+            <div class="category" data-category="other">
+                <div class="category-header">
+                    <h2>Other</h2>
+                    <span class="task-count" data-category="other">0</span>
+                    <button class="collapse-btn" aria-label="Toggle list">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                </div>
+                <div class="task-list" data-category="other"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>

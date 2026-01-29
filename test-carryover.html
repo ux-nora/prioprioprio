@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productivity Tasks - Friday Test</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 id="date-display">Friday, 30 January 2026</h1>
+        </header>
+        
+        <div class="categories">
+            <div class="category" data-category="priority">
+                <div class="category-header">
+                    <h2>Priority</h2>
+                    <span class="task-count" data-category="priority">0</span>
+                    <button class="collapse-btn" aria-label="Toggle list">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                </div>
+                <div class="task-list" data-category="priority"></div>
+            </div>
+            
+            <div class="category" data-category="admin">
+                <div class="category-header">
+                    <h2>Admin</h2>
+                    <span class="task-count" data-category="admin">0</span>
+                    <button class="collapse-btn" aria-label="Toggle list">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                </div>
+                <div class="task-list" data-category="admin"></div>
+            </div>
+            
+            <div class="category" data-category="other">
+                <div class="category-header">
+                    <h2>Other</h2>
+                    <span class="task-count" data-category="other">0</span>
+                    <button class="collapse-btn" aria-label="Toggle list">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                </div>
+                <div class="task-list" data-category="other"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Simulate Friday, January 30, 2026
+        const SIMULATED_DATE = new Date('2026-01-30');
+        
+        // Task data structure
+        let tasks = {
+            priority: [],
+            admin: [],
+            other: []
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTasks();
+            renderAllTasks();
+            setupEventListeners();
+        });
+
+        function loadTasks() {
+            const savedData = localStorage.getItem('productivityTasks');
+            const savedDate = localStorage.getItem('productivityTasksDate');
+            const today = SIMULATED_DATE.toDateString(); // Use simulated date
+            
+            if (savedData) {
+                const loadedTasks = JSON.parse(savedData);
+                
+                // It's a "new day" (simulated), only keep uncompleted tasks
+                if (savedDate !== today) {
+                    console.log('🗓️ New day detected! Carrying over uncompleted tasks only...');
+                    console.log('Previous date:', savedDate);
+                    console.log('Simulated date:', today);
+                    
+                    const beforeCount = {
+                        priority: loadedTasks.priority.length,
+                        admin: loadedTasks.admin.length,
+                        other: loadedTasks.other.length
+                    };
+                    
+                    tasks = {
+                        priority: loadedTasks.priority.filter(t => !t.completed),
+                        admin: loadedTasks.admin.filter(t => !t.completed),
+                        other: loadedTasks.other.filter(t => !t.completed)
+                    };
+                    
+                    console.log('📋 Carryover summary:');
+                    console.log('  Priority:', beforeCount.priority, '→', tasks.priority.length, 'tasks');
+                    console.log('  Admin:', beforeCount.admin, '→', tasks.admin.length, 'tasks');
+                    console.log('  Other:', beforeCount.other, '→', tasks.other.length, 'tasks');
+                    
+                    // Don't save - this is just a preview
+                } else {
+                    tasks = loadedTasks;
+                }
+            }
+        }
+
+        function saveTasks() {
+            // Disabled for test mode
+            console.log('(Save disabled in test mode)');
+        }
+
+        function renderAllTasks() {
+            ['priority', 'admin', 'other'].forEach(category => {
+                renderTasks(category);
+            });
+        }
+
+        function sortTasks(category) {
+            const active = tasks[category].filter(t => !t.completed);
+            const completed = tasks[category].filter(t => t.completed);
+            tasks[category] = [...active, ...completed];
+        }
+
+        function updateTaskCounts() {
+            ['priority', 'admin', 'other'].forEach(category => {
+                const count = tasks[category].filter(t => !t.completed).length;
+                const countEl = document.querySelector('.task-count[data-category="' + category + '"]');
+                if (countEl) {
+                    countEl.textContent = count;
+                    countEl.dataset.count = count;
+                }
+            });
+        }
+
+        function renderTasks(category) {
+            sortTasks(category);
+            const taskList = document.querySelector('.task-list[data-category="' + category + '"]');
+            taskList.innerHTML = '';
+            
+            tasks[category].forEach((task, index) => {
+                const taskEl = createTaskElement(task, category, index);
+                taskList.appendChild(taskEl);
+            });
+            
+            const addRow = createAddRow(category);
+            taskList.appendChild(addRow);
+            
+            updateTaskCounts();
+        }
+
+        function createTaskElement(task, category, index) {
+            const div = document.createElement('div');
+            div.className = 'task-item' + (task.completed ? ' completed' : '');
+            
+            const content = document.createElement('div');
+            content.className = 'task-content';
+            
+            const textSpan = document.createElement('span');
+            textSpan.className = 'task-text';
+            
+            const textInner = document.createElement('span');
+            textInner.className = 'task-text-inner';
+            textInner.textContent = task.text;
+            textSpan.appendChild(textInner);
+            
+            content.appendChild(textSpan);
+            
+            const dragHandle = document.createElement('div');
+            dragHandle.className = 'drag-handle';
+            dragHandle.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 6a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm0 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm0 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm8-16a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm0 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm0 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>';
+            
+            div.appendChild(content);
+            div.appendChild(dragHandle);
+            
+            return div;
+        }
+
+        function createAddRow(category) {
+            const div = document.createElement('div');
+            div.className = 'add-row';
+            div.innerHTML = '<button class="add-btn">+</button>';
+            return div;
+        }
+
+        function setupEventListeners() {
+            document.querySelectorAll('.category-header').forEach(header => {
+                header.addEventListener('click', () => {
+                    header.closest('.category').classList.toggle('collapsed');
+                });
+            });
+        }
+    </script>
+</body>
+</html>
